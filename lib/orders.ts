@@ -155,15 +155,20 @@ async function insertOrderItem(orderId: number, input: CreateOrderInput) {
 
 async function sendInternalOrderMail(input: CreateOrderInput) {
   const resend = getResendClient();
+  const orderSender = process.env.ORDER_RESEND_FROM_EMAIL?.trim();
+  const from = orderSender || process.env.RESEND_FROM_EMAIL?.trim();
   if (!resend) {
+    console.warn("Order notification skipped: RESEND_API_KEY is not configured");
+    return;
+  }
+  if (process.env.VERCEL_ENV === "preview" && !orderSender) {
+    console.warn("Order notification skipped: ORDER_RESEND_FROM_EMAIL is not configured for Preview");
     return;
   }
 
   try {
-    await resend.emails.send({
-      from:
-        process.env.RESEND_FROM_EMAIL ||
-        "Negative Dialektik <onboarding@resend.dev>",
+    const { error } = await resend.emails.send({
+      from: from || "Negative Dialektik <onboarding@resend.dev>",
       to: process.env.CONTACT_RECEIVER_EMAIL || "info@negative-dialektik.com",
       subject: `Neue Bestellung (${input.paymentProvider}): ${input.bookTitle}`,
       text:
@@ -181,8 +186,14 @@ async function sendInternalOrderMail(input: CreateOrderInput) {
         `Provider Reference: ${input.providerReference}\n` +
         `Provider Transaction ID: ${input.providerTransactionId ?? "-"}`,
     });
-  } catch (error) {
-    console.error("Order notification mail failed", error);
+    if (error) {
+      console.error("Order notification mail rejected by Resend", {
+        name: error.name,
+        status: error.statusCode,
+      });
+    }
+  } catch {
+    console.error("Order notification mail request failed");
   }
 }
 
