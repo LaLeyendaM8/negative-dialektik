@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { getSupabaseServerConfig } from "./supabase-auth";
 
 type CreateOrderInput = {
   paymentProvider: string;
@@ -17,17 +18,6 @@ type CreateOrderInput = {
   bookTitle: string;
   unitPrice?: number | null;
 };
-
-function getSupabaseConfig() {
-  const url = process.env.SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!url || !serviceRoleKey) {
-    return null;
-  }
-
-  return { url, serviceRoleKey };
-}
 
 function getResendClient() {
   const apiKey = process.env.RESEND_API_KEY;
@@ -62,7 +52,7 @@ function formatShippingAddress(address?: Record<string, unknown> | null) {
 }
 
 async function insertOrder(input: CreateOrderInput) {
-  const config = getSupabaseConfig();
+  const config = getSupabaseServerConfig();
 
   if (!config) {
     return null;
@@ -89,8 +79,7 @@ async function insertOrder(input: CreateOrderInput) {
     {
       method: "POST",
       headers: {
-        apikey: config.serviceRoleKey,
-        Authorization: `Bearer ${config.serviceRoleKey}`,
+        ...config.headers,
         "Content-Type": "application/json",
         Prefer: "return=representation,resolution=ignore-duplicates",
       },
@@ -115,10 +104,7 @@ async function insertOrder(input: CreateOrderInput) {
         input.providerReference,
       )}`,
       {
-        headers: {
-          apikey: config.serviceRoleKey,
-          Authorization: `Bearer ${config.serviceRoleKey}`,
-        },
+        headers: config.headers,
         cache: "no-store",
       },
     );
@@ -138,7 +124,7 @@ async function insertOrder(input: CreateOrderInput) {
 }
 
 async function insertOrderItem(orderId: number, input: CreateOrderInput) {
-  const config = getSupabaseConfig();
+  const config = getSupabaseServerConfig();
   if (!config) {
     return;
   }
@@ -157,8 +143,7 @@ async function insertOrderItem(orderId: number, input: CreateOrderInput) {
     {
       method: "POST",
       headers: {
-        apikey: config.serviceRoleKey,
-        Authorization: `Bearer ${config.serviceRoleKey}`,
+        ...config.headers,
         "Content-Type": "application/json",
         Prefer: "return=minimal,resolution=ignore-duplicates",
       },
@@ -170,15 +155,20 @@ async function insertOrderItem(orderId: number, input: CreateOrderInput) {
 
 async function sendInternalOrderMail(input: CreateOrderInput) {
   const resend = getResendClient();
+  const orderSender = process.env.ORDER_RESEND_FROM_EMAIL?.trim();
+  const from = orderSender || process.env.RESEND_FROM_EMAIL?.trim();
   if (!resend) {
+    console.warn("Order notification skipped: RESEND_API_KEY is not configured");
+    return;
+  }
+  if (process.env.VERCEL_ENV === "preview" && !orderSender) {
+    console.warn("Order notification skipped: ORDER_RESEND_FROM_EMAIL is not configured for Preview");
     return;
   }
 
   try {
-    await resend.emails.send({
-      from:
-        process.env.RESEND_FROM_EMAIL ||
-        "Negative Dialektik <onboarding@resend.dev>",
+    const { error } = await resend.emails.send({
+      from: from || "Negative Dialektik <onboarding@resend.dev>",
       to: process.env.CONTACT_RECEIVER_EMAIL || "info@negative-dialektik.com",
       subject: `Neue Bestellung (${input.paymentProvider}): ${input.bookTitle}`,
       text:
@@ -196,8 +186,14 @@ async function sendInternalOrderMail(input: CreateOrderInput) {
         `Provider Reference: ${input.providerReference}\n` +
         `Provider Transaction ID: ${input.providerTransactionId ?? "-"}`,
     });
-  } catch (error) {
-    console.error("Order notification mail failed", error);
+    if (error) {
+      console.error("Order notification mail rejected by Resend", {
+        name: error.name,
+        status: error.statusCode,
+      });
+    }
+  } catch {
+    console.error("Order notification mail request failed");
   }
 }
 
