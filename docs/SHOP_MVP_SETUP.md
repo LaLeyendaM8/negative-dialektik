@@ -14,7 +14,7 @@ Lokal in `.env.local` und in Vercel setzen:
 - `WOMPI_INTEGRITY_SECRET`
 - `WOMPI_EVENTS_SECRET`
 - `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
+- `SUPABASE_SECRET_KEY` (serverseitiger `sb_secret_…`-Schlüssel, Legacy-Fallback: `SUPABASE_SERVICE_ROLE_KEY`)
 - `RESEND_API_KEY`
 - `RESEND_FROM_EMAIL`
 - `CONTACT_RECEIVER_EMAIL`

@@ -37,8 +37,8 @@ Schlüssel und Secrets ausschließlich als serverseitige Vercel-Variablen
 speichern. Resend soll die Bestätigungslinks nicht per Click-Tracking
 umschreiben. Teste, dass der Link einschließlich Fragment im Mailclient funktioniert.
 
-Der Checkout verwendet weiterhin `SUPABASE_SERVICE_ROLE_KEY`. Die Migration
-der Checkout-Zugriffe separat prüfen, bevor ihr den Legacy-Schlüssel dort deaktiviert.
+Checkout und Newsletter nutzen dieselben Supabase-Variablen. Prüft beide
+Abläufe mit dem neuen Schlüssel, bevor ihr den Legacy-Schlüssel deaktiviert.
 
 5. Einen Scheduler für einen POST pro Minute auf
    `https://<host>/api/newsletter/sync` einrichten. Er muss den Header
