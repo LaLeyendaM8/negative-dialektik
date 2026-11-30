@@ -42,7 +42,7 @@ export async function generateMetadata({
     },
     description: descriptions[lang],
     alternates: getLocalizedAlternates(lang),
-    icons: { icon: "/logo/favicon.svg" },
+    icons: { icon: { url: "/logo/favicon-96.png", type: "image/png", sizes: "96x96" } },
     openGraph: {
       type: "website",
       siteName: "Negative Dialektik",
