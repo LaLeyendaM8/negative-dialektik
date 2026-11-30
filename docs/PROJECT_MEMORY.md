@@ -1,6 +1,6 @@
 # NEGATIVE DIALEKTIK – Projektgedächtnis
 
-Stand: 28. November 2026
+Stand: 30. November 2026
 
 Zweck: Dauerhafter, knapper Kontext für Menschen und Agenten. Fakten aus Code und freigegebenen Projektgesprächen werden von offenen Annahmen getrennt.
 
@@ -63,23 +63,20 @@ Große neue Features, eine neue Shop-Plattform, Warenkorb, automatisierter Versa
 
 ### Repository und Freigabe
 
-- Arbeitsbranch: `codex/marketing-infrastructure`
-- [PR #2](https://github.com/LaLeyendaM8/negative-dialektik/pull/2) ist gemergt und wurde auf Produktion geprüft.
-- Zielbranch: `main`
-- Lint und Produktions-Build wurden nach den Änderungen erfolgreich ausgeführt.
-- Die Weiterleitung der öffentlichen Buchseite zu Wompi nutzte beim letzten Test die Sandbox. Ein abgeschlossener Zahlungstest steht aus.
+- Checkout, Blogstruktur, Analytics und Newsletter sind auf `main` integriert.
+- Wompi-Produktion ist freigegeben. Die erste echte Bestellung mit Datenbankeintrag und interner Mail noch prüfen.
 
 ### Master-Checkliste
 
 | Bereich | Status | Stand |
 | --- | --- | --- |
 | Website-Audit | **Code-seitig abgeschlossen** | Struktur, Build, Checkout und zentrale Sicherheitsrisiken geprüft; Live-Abnahme bleibt offen. |
-| SEO | **Live** | Technische Grundlage auf Produktion geprüft. Domain-Verifizierung und Einreichung der Sitemap laut Projektgespräch erledigt. Indexierungsstatus prüfen. |
-| Tracking | **Grundlage umgesetzt** | Consent-basiertes GA4 und `begin_checkout`; Property/ID, Conversion-Konfiguration, weitere Events und UTM-Standard fehlen. |
+| SEO | **Live** | Domain verifiziert, Sitemap erfolgreich gelesen und spanische Menke-Buchseite indexiert. Neue Artikel über die Sitemap auffindbar. |
+| Tracking | **Live** | Seitenaufruf in der Live-Property und `begin_checkout` in Preview bestätigt. Für Cuaderno-Buchlinks gibt es `blog_book_click`. Käufe werden vorerst in Wompi erfasst. |
 | Instagram | **Launch umgesetzt** | Profil `@negative.dialektik`, Branding, Bio, drei Startkarussells, Stories und fünf Highlights veröffentlicht. Linktitel soll `Ver libros y programa` lauten. |
-| Blog | **Struktur implementiert** | Zweisprachige Übersicht, Artikelseiten, Entwürfe und Veröffentlichungsformat. Freigegebene Artikel stehen aus. Siehe [Blog-Anleitung](BLOG.md). |
-| Newsletter | **Code zur Abnahme** | Zweisprachiger Double-Opt-in mit Supabase und dedizierten Resend-Segmenten. Migration, Konfiguration und Provider-Abnahme vor Produktionsfreigabe. Siehe [Newsletter-Einrichtung](NEWSLETTER_SETUP.md). |
-| Launch-Readiness | **In Arbeit** | Preview und technische Tests vorhanden; vollständiger Wompi-/Supabase-/Mail-/Tracking-Livetest fehlt. |
+| Blog | **Erster ES-Artikel freigegeben** | »La exigencia de la autonomía: pensar conjuntamente la libertad y la ley«, datiert auf 30. November 2026. Deutsche Fassung folgt. Siehe [Blog-Anleitung](BLOG.md). |
+| Newsletter | **Live abgenommen** | Anmeldung, Bestätigung, automatischer Resend-Sync und Abmeldung wurden auf Produktion geprüft. Siehe [Newsletter-Einrichtung](NEWSLETTER_SETUP.md). |
+| Launch-Readiness | **Basis live** | Checkout mit Live-Schlüsseln erreichbar. Die Bestellverarbeitung und interne Mail wurden in der Sandbox geprüft. |
 
 ### Instagram-Entscheidungen
 
@@ -92,14 +89,9 @@ Große neue Features, eine neue Shop-Plattform, Warenkorb, automatisierter Versa
 
 ## 6. Nächste Schritte in Prioritätsreihenfolge
 
-1. Draft-PR fachlich prüfen und ausdrücklich freigeben; erst danach nach `main` mergen.
-2. Vercel-Variablen gemäß `docs/SHOP_MVP_SETUP.md` vollständig setzen.
-3. Supabase-Migration ausführen und Tabellen/Constraints verifizieren.
-4. Wompi-Sandbox-Keys und Webhook einrichten; erfolgreiche und abgebrochene Zahlung Ende-zu-Ende testen.
-5. Bestellung in Supabase, Versanddaten, Idempotenz und interne Resend-Mail prüfen.
-6. GA4-Property/Datastream einrichten, Measurement-ID in Vercel setzen und Consent sowie `begin_checkout` testen.
-7. Google Search Console verbinden, Domain verifizieren und `/sitemap.xml` einreichen.
-8. Newsletter im separaten Testprojekt abnehmen. Erst nach Freigabe Produktionsmigration und Resend-Segmente konfigurieren.
+1. Ersten Cuaderno-Artikel für Kampagne ND-001 teilen. Externe Kampagnenlinks mit UTM-Parametern kennzeichnen.
+2. Bei der ersten echten Wompi-Bestellung den Supabase-Eintrag und die interne Mail prüfen.
+3. Deutsche Artikelfassung nach Freigabe mit demselben Slug ergänzen.
 
 ## 7. Offene Ideen und fehlende Informationen
 
@@ -112,7 +104,6 @@ Große neue Features, eine neue Shop-Plattform, Warenkorb, automatisierter Versa
 
 ### Fehlende oder zu bestätigende Informationen
 
-- Produktionsstatus und Vollständigkeit aller Vercel-, Wompi-, Supabase-, Resend- und GA4-Zugänge.
 - Lieferländer, Versandkosten, Lieferzeiten, Rückgabeprozess und operative Verantwortlichkeiten.
 - Priorisierte Marktsegmente, Kampagnenbudget und messbare Ziele für Kampagne 01.
 - Versandrhythmus und Absenderverantwortung für die Newsletter-Broadcasts.
