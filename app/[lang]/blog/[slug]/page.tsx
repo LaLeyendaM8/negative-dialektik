@@ -6,8 +6,16 @@ import { PageShell } from "../../../components/shared/page-shell";
 import { RichText } from "../../../components/shared/rich-text";
 import { formatBlogDate, getBlog, getBlogAlternates, getBlogLanguages, getPublishedArticles } from "@/lib/blog";
 import { absoluteUrl, isSupportedLanguage, supportedLanguages } from "@/lib/site";
+import type { BlogText } from "@/app/content/blog-types";
+import { TrackedBlogBookLink } from "../../../components/analytics/tracked-blog-book-link";
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
+
+function renderText(text: BlogText) {
+  return typeof text === "string" ? text : text.map((part, index) =>
+    typeof part === "string" ? part : <em key={index}>{part.emphasis}</em>,
+  );
+}
 
 export function generateStaticParams() {
   return supportedLanguages.flatMap((lang) =>
@@ -25,17 +33,25 @@ async function getArticle(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, article } = await getArticle(params);
+  const seoTitle = article.seoTitle ?? article.title;
   return {
-    title: article.title,
+    title: article.seoTitle ? { absolute: seoTitle } : seoTitle,
     description: article.description,
     alternates: getBlogAlternates(lang, article.slug),
     openGraph: {
       type: "article",
-      title: article.title,
+      title: seoTitle,
       description: article.description,
       url: absoluteUrl(`/${lang}/blog/${article.slug}`),
       publishedTime: article.date,
       authors: [article.author],
+      ...(article.image && { images: [{ url: article.image.src, alt: article.image.alt }] }),
+    },
+    twitter: {
+      card: "summary",
+      title: seoTitle,
+      description: article.description,
+      ...(article.image && { images: [{ url: article.image.src, alt: article.image.alt }] }),
     },
   };
 }
@@ -52,7 +68,10 @@ export default async function ArticlePage({ params }: Props) {
     datePublished: article.date,
     inLanguage: lang,
     url: absoluteUrl(`/${lang}/blog/${article.slug}`),
-    author: { "@type": "Person", name: article.author },
+    author: { "@type": "Person", name: article.author, jobTitle: article.authorRole },
+    publisher: { "@type": "Organization", name: "Negative Dialektik" },
+    mainEntityOfPage: absoluteUrl(`/${lang}/blog/${article.slug}`),
+    ...(article.image && { image: absoluteUrl(article.image.src) }),
   };
 
   return (
@@ -61,18 +80,36 @@ export default async function ArticlePage({ params }: Props) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{
           __html: JSON.stringify(data).replace(/</g, "\\u003c"),
         }} />
-        <PageHero title={article.title} lead={article.description} />
+        <PageHero title={article.title} eyebrow={article.eyebrow} lead={article.lead ? undefined : article.description} />
         <p className="mb-8 text-sm text-[var(--color-text-secondary)]">
-          {article.author} · <time dateTime={article.date}>{formatBlogDate(article.date, lang)}</time>
+          {article.author}{article.authorRole && <> · {article.authorRole}</>} · <time dateTime={article.date}>{formatBlogDate(article.date, lang)}</time>
         </p>
         <RichText>
+          {article.lead && <p>{renderText(article.lead)}</p>}
           {article.sections.map((section, index) => (
             <section key={index}>
               {section.heading && <h2>{section.heading}</h2>}
-              {section.paragraphs.map((paragraph, item) => <p key={item}>{paragraph}</p>)}
+              {section.paragraphs.map((paragraph, item) => <p key={item}>{renderText(paragraph)}</p>)}
             </section>
           ))}
+          {article.reference && (
+            <section>
+              <h2>{article.reference.heading}</h2>
+              <p>{renderText(article.reference.text)}</p>
+            </section>
+          )}
         </RichText>
+        {article.bookCta && (
+          <div className="mt-8">
+            <TrackedBlogBookLink
+              href={`/${lang}/buecher/${article.bookCta.slug}`}
+              articleSlug={article.slug}
+              bookSlug={article.bookCta.slug}
+            >
+              {renderText(article.bookCta.label)}
+            </TrackedBlogBookLink>
+          </div>
+        )}
         <div className="mt-10 flex flex-wrap gap-5">
           <Link className="underline" href={`/${lang}/blog`}>{getBlog(lang).back}</Link>
           {hasTranslation && (
